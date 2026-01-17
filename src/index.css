@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* optional */
+html,
+body {
+    height: 100%;
+}
+
+/* Fix markdown code blocks */
+.prose pre {
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre;
+    word-wrap: normal;
+}
+
+/* Prevent long lines from breaking layout */
+.prose code {
+    white-space: pre;
+}
