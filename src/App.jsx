@@ -19,7 +19,7 @@ export default function App() {
     sessionStorage.removeItem("token");
     setTimeout(() => {
       exitChat();
-    }, 6000);
+    }, 2000);
   };
 
   const startChat = ({ files, message }) => {
@@ -27,10 +27,28 @@ export default function App() {
     setPage("chat");
   };
 
-  const exitChat = () => {
-    setPage("home");
-    setChatPayload(null);
+  const exitChat = async () => {
+    const token = sessionStorage.getItem("token");
+
+    try {
+      if (token) {
+        await fetch("http://localhost:8000/logout", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+      }
+    } catch (err) {
+      onFatalError?.("something went wrong .");
+      console.warn("Logout cleanup failed");
+    } finally {
+      sessionStorage.removeItem("token");
+      setChatPayload(null);
+      setPage("home");
+    }
   };
+
 
   const isChat = page === "chat";
 
@@ -40,7 +58,7 @@ export default function App() {
       <Toaster
         position="top-right"
         toastOptions={{
-          duration: 5000,
+          duration: 2000,
           style: {
             background: "#1f2937",
             color: "#fff",

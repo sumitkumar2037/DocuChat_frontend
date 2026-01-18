@@ -33,7 +33,7 @@ export default function Chat({ payload, onFatalError }) {
         const formData = new FormData();
         formData.append("query", firstMessage);
 
-        const res = await fetch("http://localhost:8000/chat", {
+        const res = await fetch(`${import.meta.env.VITE_PUBLIC_API_URL}/chat`, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,
@@ -91,7 +91,7 @@ export default function Chat({ payload, onFatalError }) {
 
       const formData = new FormData();
       formData.append("query", userMsg);
-      const res = await fetch("http://localhost:8000/chat", {
+      const res = await fetch(`${import.meta.env.VITE_PUBLIC_API_URL}/chat`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -114,7 +114,7 @@ export default function Chat({ payload, onFatalError }) {
         { role: "assistant", content: data.ai_message },
       ]);
     } catch (err) {
-      onFatalError?.("Unable to reach server. Session reset.");
+      onFatalError?.("Your token has expired. Session reset.");
     } finally {
       setLoading(false);
     }

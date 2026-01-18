@@ -32,8 +32,9 @@ export default function Home({ onStartChat}) {
 
     try {
      const formData = new FormData();
-     formData.append("file", selectedFiles[0]);
-     const res = await fetch("http://localhost:8000/upload", {
+        formData.append("file", selectedFiles[0]);
+        // alert(`${process.env.VITE_LOCAL_API_URL}/upload`);
+     const res = await fetch(`${import.meta.env.VITE_PUBLIC_API_URL}/upload`, {
        method: "POST",
        body: formData,
      });
@@ -66,7 +67,6 @@ export default function Home({ onStartChat}) {
 
   return (
     <div className="px-6 py-16 max-w-6xl mx-auto">
-      
       <div className="text-center mb-10">
         <h1 className="text-5xl font-bold text-teal-300 mb-3">DocuChat</h1>
         <p className="text-slate-400 text-lg">
@@ -74,7 +74,6 @@ export default function Home({ onStartChat}) {
         </p>
       </div>
 
-      
       <div className="mb-14 max-w-3xl mx-auto border border-teal-500/30 bg-teal-500/5 rounded-2xl p-6 flex gap-4">
         <div className="w-10 h-10 rounded-xl bg-teal-400/20 flex items-center justify-center">
           <Trash2 className="w-5 h-5 text-teal-400" />
@@ -90,7 +89,6 @@ export default function Home({ onStartChat}) {
         </div>
       </div>
 
-      
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
         <FeatureCard
           icon={FileText}
@@ -114,10 +112,8 @@ export default function Home({ onStartChat}) {
         />
       </div>
 
-      
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl px-4 py-3">
-          
           <button
             onClick={handlePlusClick}
             className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center hover:bg-white/10"
@@ -125,7 +121,6 @@ export default function Home({ onStartChat}) {
             <Plus className="w-5 h-5" />
           </button>
 
-          
           {files.length > 0 && (
             <div className="flex items-center gap-2 bg-white/10 px-3 py-1 rounded-lg">
               <FileText className="w-4 h-4 text-teal-400" />
@@ -138,9 +133,13 @@ export default function Home({ onStartChat}) {
             </div>
           )}
 
-          
           <input
             value={message}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && canSend) {
+                onStartChat({ files, message });
+              }
+            }}
             onChange={(e) => setMessage(e.target.value)}
             disabled={files.length === 0 || uploading}
             placeholder={
@@ -153,8 +152,7 @@ export default function Home({ onStartChat}) {
             className="flex-1 bg-transparent outline-none text-slate-200 placeholder:text-slate-500"
           />
 
-          
-          <button  
+          <button
             disabled={!canSend}
             onClick={() => onStartChat({ files, message })}
             className={`w-12 h-12 rounded-xl flex items-center justify-center transition
@@ -172,7 +170,6 @@ export default function Home({ onStartChat}) {
           </button>
         </div>
 
-        
         <input
           ref={fileInputRef}
           type="file"
