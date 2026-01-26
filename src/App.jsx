@@ -54,7 +54,6 @@ export default function App() {
 
   return (
     <>
-      
       <Toaster
         position="top-right"
         toastOptions={{
@@ -71,7 +70,7 @@ export default function App() {
 
         <main className="pt-20">
           {page === "home" ? (
-            <Home onStartChat={startChat} />
+            <Home onStartChat={startChat} onExit={exitChat} />
           ) : (
             <Chat
               payload={chatPayload}

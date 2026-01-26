@@ -21,7 +21,6 @@ export default function Chat({ payload, onFatalError }) {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
-  
   useEffect(() => {
     if (ranOnceRef.current) return;
     ranOnceRef.current = true;
@@ -40,8 +39,9 @@ export default function Chat({ payload, onFatalError }) {
           },
           body: formData,
         });
-        if (res.status_code === 401) {
-          onFatalError?.("Your token has expired.");
+        if (res.status === 401) {
+          const err = await res.json();
+          onFatalError?.(err.detail || "Session expired");
           return;
         }
         if (!res.ok) {
@@ -56,12 +56,12 @@ export default function Chat({ payload, onFatalError }) {
           ...m,
           { role: "assistant", content: data.ai_message },
         ]);
-      } catch {
+      } catch (err) {
         setMessages((m) => [
           ...m,
           {
             role: "assistant",
-            content: "Something went wrong. Please try again.",
+            content: err.message || "Something went wrong.",
           },
         ]);
       } finally {
@@ -99,8 +99,9 @@ export default function Chat({ payload, onFatalError }) {
         body: formData,
       });
 
-      if (res.status_code === 401) {
-        onFatalError?.("Your token has expired.");
+      if (res.status === 401) {
+        const err = await res.json();
+        onFatalError?.(err.detail || "Session expired");
         return;
       }
       if (!res.ok) {
@@ -114,7 +115,7 @@ export default function Chat({ payload, onFatalError }) {
         { role: "assistant", content: data.ai_message },
       ]);
     } catch (err) {
-      onFatalError?.("Your token has expired. Session reset.");
+      content: err.message || "Something went wrong.";
     } finally {
       setLoading(false);
     }
@@ -132,17 +133,16 @@ export default function Chat({ payload, onFatalError }) {
               }`}
             >
               <div
-                className={`max-w-[70%] px-4 py-3 rounded-2xl text-sm leading-relaxed
-  overflow-hidden
-  ${
-    m.role === "user"
-      ? "bg-teal-500 text-black rounded-br-sm"
-      : "bg-white/10 text-slate-200 rounded-bl-sm"
-  }`}
+                className={`max-w-[85%] sm:max-w-[70%] px-4 py-3 rounded-2xl text-sm leading-relaxed
+    overflow-hidden
+    ${
+      m.role === "user"
+        ? "bg-teal-500 text-black rounded-br-sm"
+        : "bg-white/10 text-slate-200 rounded-bl-sm"
+    }`}
               >
-              
                 {m.role === "assistant" ? (
-                  <div className="prose prose-invert max-w-none">
+                  <div className="prose prose-invert max-w-none overflow-x-auto">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
                       {m.content}
                     </ReactMarkdown>
@@ -166,7 +166,6 @@ export default function Chat({ payload, onFatalError }) {
         </div>
       </div>
 
-      
       <div className="border-t border-white/10 bg-slate-900 px-4 py-3">
         <div className="max-w-4xl mx-auto flex items-center gap-3">
           <input

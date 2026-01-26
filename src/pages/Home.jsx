@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import FeatureCard from "../components/FeatureCard";
 
-export default function Home({ onStartChat}) {
+export default function Home({ onStartChat, onExit }) {
   const fileInputRef = useRef(null);
 
   const [files, setFiles] = useState([]);
@@ -31,42 +31,43 @@ export default function Home({ onStartChat}) {
     setUploadDone(false);
 
     try {
-     const formData = new FormData();
-        formData.append("file", selectedFiles[0]);
-        // alert(`${process.env.VITE_LOCAL_API_URL}/upload`);
-     const res = await fetch(`${import.meta.env.VITE_PUBLIC_API_URL}/upload`, {
-       method: "POST",
-       body: formData,
-     });
+      const formData = new FormData();
+      formData.append("file", selectedFiles[0]);
+      // alert(`${process.env.VITE_LOCAL_API_URL}/upload`);
+      const res = await fetch(`${import.meta.env.VITE_PUBLIC_API_URL}/upload`, {
+        method: "POST",
+        body: formData,
+      });
 
-     if (!res.ok) throw new Error("Upload failed");
+      if (!res.ok) throw new Error("Upload failed");
 
-       const data= await res.json(); 
-        sessionStorage.setItem("token", data.token);
-        console.log(sessionStorage.getItem("token"))
+      const data = await res.json();
+      sessionStorage.setItem("token", data.token);
 
-     setUploadDone(true);
-    } catch {
+      setUploadDone(true);
+    } catch (err) {
       setFiles([]);
     } finally {
       setUploading(false);
     }
   };
 
-
   const removeFile = () => {
     setFiles([]);
+    onExit?.();
     setMessage("");
     setUploadDone(false);
     setUploading(false);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ""; 
+    }
   };
-
 
   const canSend =
     files.length > 0 && message.trim().length > 0 && uploadDone && !uploading;
 
   return (
-    <div className="px-6 py-16 max-w-6xl mx-auto">
+    <div className="px-4 sm:px-6 py-10 sm:py-16 max-w-6xl mx-auto">
       <div className="text-center mb-10">
         <h1 className="text-5xl font-bold text-teal-300 mb-3">DocuChat</h1>
         <p className="text-slate-400 text-lg">
@@ -89,7 +90,7 @@ export default function Home({ onStartChat}) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
         <FeatureCard
           icon={FileText}
           title="Document Analysis"
@@ -112,10 +113,11 @@ export default function Home({ onStartChat}) {
         />
       </div>
 
-      <div className="max-w-4xl mx-auto">
-        <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl px-4 py-3">
+      <div className="max-w-4xl mx-auto mt-10 sm:mt-14">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 bg-white/5 border border-white/10 rounded-2xl px-4 py-3">
           <button
             onClick={handlePlusClick}
+            disabled={files.length > 0}
             className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center hover:bg-white/10"
           >
             <Plus className="w-5 h-5" />
@@ -146,8 +148,8 @@ export default function Home({ onStartChat}) {
               uploading
                 ? "Analyzing document..."
                 : files.length > 0
-                ? "Ask anything about your documents..."
-                : "Upload a document to continue..."
+                  ? "Ask anything about your documents..."
+                  : "Upload a document to continue..."
             }
             className="flex-1 bg-transparent outline-none text-slate-200 placeholder:text-slate-500"
           />
