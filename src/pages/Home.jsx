@@ -199,23 +199,33 @@ export default function Home({ onStartChat, onExit }) {
             className="flex-1 bg-transparent outline-none text-slate-200 placeholder:text-slate-500"
           />
 
-          <button
-            disabled={!canSend}
-            title={processing ? statusMsg : ""}
-            onClick={() => onStartChat({ files, message })}
-            className={`w-12 h-12 rounded-xl flex items-center justify-center transition
-    ${
-      canSend
-        ? "bg-teal-500 hover:bg-teal-400"
-        : "bg-slate-600 cursor-not-allowed"
-    }`}
+          <div
+            title={
+              status === "failed"
+                ? "Document processing failed. Please re-upload."
+                : status === "processing"
+                  ? "Document is still being processed in background"
+                  : ""
+            }
+            className="inline-block"
           >
-            {uploading ? (
-              <span className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <Send className="w-5 h-5 text-black" />
-            )}
-          </button>
+            <button
+              disabled={!canSend}
+              onClick={() => onStartChat({ files, message })}
+              className={`w-12 h-12 rounded-xl flex items-center justify-center transition
+      ${
+        canSend
+          ? "bg-teal-500 hover:bg-teal-400"
+          : "bg-slate-600 cursor-not-allowed"
+      }`}
+            >
+              {uploading ? (
+                <span className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <Send className="w-5 h-5 text-black" />
+              )}
+            </button>
+          </div>
         </div>
 
         <input
