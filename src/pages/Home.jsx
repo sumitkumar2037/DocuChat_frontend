@@ -17,6 +17,9 @@ export default function Home({ onStartChat, onExit }) {
   const [message, setMessage] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadDone, setUploadDone] = useState(false);
+  const [processing, setProcessing] = useState(false);
+  const [statusMsg, setStatusMsg] = useState("Preparing document…");
+
 
   const handlePlusClick = () => {
     fileInputRef.current.click();
@@ -29,11 +32,12 @@ export default function Home({ onStartChat, onExit }) {
     setFiles(selectedFiles);
     setUploading(true);
     setUploadDone(false);
+    setProcessing(true);
 
     try {
       const formData = new FormData();
       formData.append("file", selectedFiles[0]);
-      // alert(`${process.env.VITE_LOCAL_API_URL}/upload`);
+
       const res = await fetch(`${import.meta.env.VITE_PUBLIC_API_URL}/upload`, {
         method: "POST",
         body: formData,
@@ -44,13 +48,49 @@ export default function Home({ onStartChat, onExit }) {
       const data = await res.json();
       sessionStorage.setItem("token", data.token);
 
-      setUploadDone(true);
+      pollStatus(data.guest_id);
     } catch (err) {
       setFiles([]);
+      setProcessing(false);
     } finally {
       setUploading(false);
     }
   };
+  const pollStatus = (guest_id) => {
+    const token = sessionStorage.getItem("token");
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch(`${import.meta.env.VITE_PUBLIC_API_URL}/status`, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          }
+        });
+        const data = await res.json();
+
+        console.log("Status:", data.status);
+
+        if (data.status === "completed") {
+          clearInterval(interval);
+          setUploadDone(true);
+          setProcessing(false);
+          setStatusMsg("");
+        }
+
+        if (data.status === "failed") {
+          clearInterval(interval);
+          setProcessing(false);
+          setStatusMsg("Document processing failed");
+        }
+      } catch {
+        clearInterval(interval);
+        setProcessing(false);
+        setStatusMsg("Unable to check document status");
+      }
+    }, 2000);
+  };
+
+
 
   const removeFile = () => {
     setFiles([]);
@@ -64,7 +104,12 @@ export default function Home({ onStartChat, onExit }) {
   };
 
   const canSend =
-    files.length > 0 && message.trim().length > 0 && uploadDone && !uploading;
+    files.length > 0 &&
+    message.trim().length > 0 &&
+    uploadDone &&
+    !uploading &&
+    !processing;
+
 
   return (
     <div className="px-4 sm:px-6 py-10 sm:py-16 max-w-6xl mx-auto">
@@ -156,6 +201,7 @@ export default function Home({ onStartChat, onExit }) {
 
           <button
             disabled={!canSend}
+            title={processing ? statusMsg : ""}
             onClick={() => onStartChat({ files, message })}
             className={`w-12 h-12 rounded-xl flex items-center justify-center transition
     ${
